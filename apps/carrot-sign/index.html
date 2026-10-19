@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>당근이세요? 전광판</title>
+<meta name="description" content="직거래할 때 말 대신 켜는 전광판.">
+<meta property="og:title" content="당근이세요? 전광판">
+<meta property="og:description" content="말하기 부끄러우면 켜세요. 사이렌도 울립니다.">
+<meta property="og:image" content="https://brooksglobal.github.io/useless-things/apps/carrot-sign/og.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../_shared/kit.css">
+<style>
+:root{--or:#FF7A1A;--or2:#FFB36B;--bg:#0b0b0b;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:#fff;font-family:"Pretendard","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+/* 설정 */
+#set{position:fixed;inset:0;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto}
+.kick{font-size:12px;letter-spacing:.24em;color:var(--or2);font-weight:800}
+h1{font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.12;margin:8px 0}
+.sub{color:#aaa;font-size:15px;line-height:1.5;margin-bottom:20px}
+.lab{display:block;margin:18px 0 8px;font-size:13px;color:#aaa;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #333;background:#161616;color:#fff;border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.chip.on{border-color:var(--or);color:var(--or);background:#2a1606}
+#txt{width:100%;background:#161616;color:#fff;border:2px solid #333;border-radius:12px;padding:13px 14px;font:inherit;font-size:17px;outline:none;margin-top:10px}
+#txt:focus{border-color:var(--or)}
+.row{display:flex;align-items:center;justify-content:space-between;background:#161616;border:2px solid #333;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;font-weight:700}
+.sw{width:50px;height:30px;border-radius:999px;background:#444;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--or)}.sw.on::after{left:23px}
+#go{display:block;width:100%;margin-top:24px;border:0;border-radius:16px;padding:20px;font:inherit;font-size:20px;font-weight:900;background:var(--or);color:#160800;cursor:pointer;box-shadow:0 6px 0 #a84a05}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #a84a05}
+.ghost{display:block;width:100%;margin-top:12px;border:2px solid #333;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:700;background:transparent;color:#ddd;cursor:pointer}
+.tip{font-size:12px;color:#888;margin-top:10px;line-height:1.5;text-align:center}
+/* 전광판 */
+#sign{position:fixed;inset:0;display:none;background:#000;z-index:30;overflow:hidden}
+#sign.on{display:block}
+#board{position:absolute;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#050505}
+@media (orientation:portrait){#board{width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+#board::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 42%,rgba(0,0,0,.78) 46%) 0 0/7px 7px}
+#led{position:absolute;top:50%;left:0;white-space:nowrap;font-weight:900;font-size:62vmin;line-height:1;color:var(--or);text-shadow:0 0 18px var(--or),0 0 46px rgba(255,122,26,.7);transform:translate(100%,-50%);will-change:transform;letter-spacing:-.02em}
+#board.strobe{animation:stb .5s steps(2) infinite}
+@keyframes stb{50%{background:#2a1100}}
+#board.strobe #led{animation:ledc .5s steps(2) infinite}
+@keyframes ledc{50%{color:#fff;text-shadow:0 0 24px #fff,0 0 60px var(--or)}}
+.lamp{position:absolute;top:4%;width:9vmin;height:9vmin;border-radius:50%;background:#400;box-shadow:none;z-index:2}
+.lamp.l{left:3%}.lamp.r{right:3%}
+#board.strobe .lamp{animation:lamp .5s steps(2) infinite}
+#board.strobe .lamp.r{animation-delay:.25s}
+@keyframes lamp{0%{background:#ff2a2a;box-shadow:0 0 30px 10px rgba(255,40,40,.8)}50%{background:#400;box-shadow:none}}
+#x{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+#hint{position:absolute;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));transform:translateX(-50%);z-index:40;background:rgba(0,0,0,.6);color:#ccc;font-size:12px;padding:6px 12px;border-radius:999px;white-space:nowrap;transition:opacity .6s}
+body.signing #k-igfix{opacity:.45}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;color:#111;font-weight:800;padding:12px 18px;border-radius:10px;z-index:60;display:none}
+</style>
+</head>
+<body>
+<div id="set"><div class="wrap">
+  <p class="kick">직거래 전용</p>
+  <h1>당근이세요?<br>전광판</h1>
+  <p class="sub">말하기 부끄러우면 켜세요.</p>
+  <span class="lab">띄울 말</span>
+  <div class="chips" id="chips"></div>
+  <input id="txt" type="text" maxlength="20" placeholder="직접 쓰기">
+  <div class="row">사이렌<button class="sw on" id="siren" aria-label="사이렌 켜고 끄기"></button></div>
+  <button id="go">전광판 켜기</button>
+  <button class="ghost" id="share">이 문구로 링크 복사</button>
+  <p class="tip">폰을 가로로 들면 크게 보입니다. 화면을 누르면 다음 문구로 넘어갑니다.</p>
+</div></div>
+<div id="sign"><div id="board"><i class="lamp l"></i><i class="lamp r"></i><div id="led"></div></div><button id="x" aria-label="끄기">✕</button><p id="hint">누르면 다음 문구</p></div>
+<div id="toast"></div>
+<script src="../_shared/kit.js"></script>
+<script>
+const PRESET = ['당근이세요?', '네 저 당근이에요', '네고는 안 됩니다', '3번 출구 앞이에요', '입금 확인했습니다'];
+const $ = s => document.querySelector(s);
+let msgs = PRESET.slice(), cur = 0, sirenOn = true, raf = 0, ac = null, sirenNodes = [], wake = null;
+
+// 링크로 들어오면 그 문구가 첫 문구
+const a = K.dec(location.hash);
+if (a && a[0]) { const t = K.str(a[0], '당근이세요?', 20); msgs = [t].concat(PRESET.filter(p => p !== t)); }
+$('#chips').innerHTML = PRESET.map((p, i) => '<button class="chip' + (p === msgs[0] ? ' on' : '') + '" data-i="' + i + '">' + K.esc(p) + '</button>').join('');
+if (!PRESET.includes(msgs[0])) $('#txt').value = msgs[0];
+$('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; K.$$('.chip').forEach(c => c.classList.remove('on')); b.classList.add('on'); $('#txt').value = ''; pick(PRESET[b.dataset.i]); };
+$('#txt').oninput = () => { const v = $('#txt').value.trim(); K.$$('.chip').forEach(c => c.classList.remove('on')); if (v) pick(v); };
+function pick(t){ msgs = [t].concat(PRESET.filter(p => p !== t)); }
+$('#siren').onclick = () => { sirenOn = !sirenOn; $('#siren').classList.toggle('on', sirenOn); };
+$('#share').onclick = () => { const u = K.linkFor([msgs[0]]); const done = () => toast('링크를 복사했습니다'); try { navigator.clipboard.writeText(u).then(done, () => prompt('복사해 주세요', u)); } catch (e) { prompt('복사해 주세요', u); } };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 1600); }
+
+// 사이렌: 두 음 왕복
+function siren(on){
+  sirenNodes.forEach(n => { try { n.stop(); } catch (e) {} }); sirenNodes = [];
+  if (!on) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type = 'square'; o.frequency.value = 760; lfo.type = 'square'; lfo.frequency.value = 1.6; lg.gain.value = 190;
+  lfo.connect(lg); lg.connect(o.frequency); g.gain.value = .12; o.connect(g); g.connect(ac.destination);
+  o.start(); lfo.start(); sirenNodes = [o, lfo];
+}
+function blip(){ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1200; g.gain.setValueAtTime(.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .12); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .13); }
+
+// 흐르는 글씨
+function run(){
+  cancelAnimationFrame(raf);
+  const led = $('#led'), bw = $('#board').getBoundingClientRect(), W = Math.max(bw.width, bw.height), w = led.scrollWidth;
+  const speed = W * .55; let x = W, t0 = performance.now();
+  const f = now => { x = W - (now - t0) / 1000 * speed; if (x < -w) { t0 = now; x = W; } led.style.transform = 'translate(' + x + 'px,-50%)'; raf = requestAnimationFrame(f); };
+  raf = requestAnimationFrame(f);
+}
+function show(i){ cur = (i + msgs.length) % msgs.length; $('#led').textContent = msgs[cur] + '   ' + msgs[cur]; run(); }
+$('#go').onclick = async () => {
+  $('#sign').classList.add('on'); document.body.classList.add('signing'); $('#board').classList.add('strobe'); show(0); siren(sirenOn); K.vibe && K.vibe([200, 100, 200]);
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  setTimeout(() => $('#hint').style.opacity = 0, 2500);
+};
+$('#board').onclick = () => { blip(); show(cur + 1); };
+$('#x').onclick = () => { $('#sign').classList.remove('on'); document.body.classList.remove('signing'); $('#board').classList.remove('strobe'); cancelAnimationFrame(raf); siren(false); try { document.exitFullscreen(); } catch (e) {} try { wake && wake.release(); } catch (e) {} $('#hint').style.opacity = 1; };
+addEventListener('resize', () => { if ($('#sign').classList.contains('on')) run(); });
+K.footer({ dark: true });
+</script>
+</body>
+</html>
